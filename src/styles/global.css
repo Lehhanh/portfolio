@@ -43,6 +43,12 @@
   --chip-fg: #ddd6fe;
   --scroll: #3a2f55;
   --scroll-hover: #7c5bc4;
+  --feat-bg: linear-gradient(160deg, #221940 0%, #15121f 65%);
+  --feat-border: #3a2f55;
+  --sk-hover: rgba(196, 181, 253, 0.08);
+  --ok: #86efac;
+  --ok-bg: rgba(134, 239, 172, 0.12);
+  --fact-chip-bg: #1d1730;
 }
 
 :root[data-theme='light'] {
@@ -88,9 +94,19 @@
   --chip-fg: #4c1d95;
   --scroll: #ddd3f3;
   --scroll-hover: #a78bfa;
+  --feat-bg: linear-gradient(160deg, #efe7ff 0%, #ffffff 65%);
+  --feat-border: #d9cff0;
+  --sk-hover: #f5f1fd;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --fact-chip-bg: #f5f1fd;
 }
 
 /* ===== Base ===== */
+[hidden] {
+  display: none !important;
+}
+
 *,
 *::before,
 *::after {

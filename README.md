@@ -21,12 +21,12 @@ npm run preview   # serve the built site
 src/
   content/projects/   one .mdx file per project (frontmatter + case study text)
   content.config.ts   the project fields (category, priority, draft…)
-  data/site.ts        name, tagline, links, about text, skills
+  data/site.ts        name, tagline, links, about text, quick facts, "right now", skills
   components/         Header, Hero, Terminal, ProjectList, About, Skills, Contact, Footer
   pages/              index.astro (home), projects/[slug].astro (case studies)
   styles/global.css   colour tokens for the dark and light themes
   assets/             images (optimised at build time)
-public/               favicon and CV, served as-is
+public/               favicon, CV and skill logos (public/logos/), served as-is
 ```
 
 ## Adding a project
@@ -41,6 +41,16 @@ public/               favicon and CV, served as-is
 3. Write the case study below the frontmatter in Markdown/MDX.
 
 Filter buttons only appear for areas that have at least one published project, and the terminal's `projects` command reads the same list.
+
+## Editing About and Skills
+
+Everything is in `src/data/site.ts`; the components only loop over it.
+
+- `facts`: the quick-facts rows. Each row is a list of `parts`, one per line, or shown as chips with `chips: true`.
+- `now`: the "right now" card. `openToWork: false` hides the green badge.
+- `skills`: groups of `{ name, logo }`. Put the SVG in `public/logos/` and set `logo` to its file name; add `invertOnDark: true` for black logos. One group can be `featured: true` (the large tile, with `tag` and `blurb`).
+
+A skill becomes clickable ("N projects →") when its `name` matches a project's `tags` or `stack`. Clicking it filters the project list below.
 
 ## Deploy
 

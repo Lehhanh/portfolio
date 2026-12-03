@@ -22,3 +22,8 @@ export function primaryLink(p: Project): { href: string; text: string; external:
   if (p.data.repo) return { href: p.data.repo, text: 'Source code ↗', external: true };
   return null;
 }
+
+/** Names a project is linked to in the Skills section: its tags plus its stack. */
+export function skillsOf(p: Project): string[] {
+  return [...new Set([...p.data.tags, ...p.data.stack])];
+}

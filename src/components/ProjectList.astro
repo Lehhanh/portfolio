@@ -1,5 +1,5 @@
 ---
-import { getProjects, categoriesOf, primaryLink } from '../utils/projects';
+import { getProjects, categoriesOf, primaryLink, skillsOf } from '../utils/projects';
 import { categoryLabels } from '../data/site';
 import { CATEGORIES } from '../content.config';
 import { site } from '../data/site';
@@ -23,18 +23,23 @@ const filters = [
     <a class="more" href={site.github} target="_blank" rel="noopener">More on GitHub →</a>
   </div>
 
-  {
-    filters.length > 2 && (
-      <div class="filters" role="group" aria-label="Filter projects by area">
-        {filters.map((f, i) => (
+  <div class="filters" role="group" aria-label="Filter projects">
+    {
+      filters.length > 2 &&
+        filters.map((f, i) => (
           <button type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
             {f.label}
             <span class="count mono">{f.count}</span>
           </button>
-        ))}
-      </div>
-    )
-  }
+        ))
+    }
+    <!-- Shown when a skill in the Skills section is clicked; clicking it clears the filter. -->
+    <button type="button" data-skill-chip aria-pressed="true" aria-label="Clear skill filter" hidden>
+      <span data-skill-label></span>
+      <span class="count mono" data-skill-count></span>
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
 
   <ol class="list" data-project-list>
     {
@@ -42,7 +47,7 @@ const filters = [
         const main = primaryLink(p);
         const cats = categoriesOf(p);
         return (
-          <li class="project" data-cats={cats.join(' ')}>
+          <li class="project" data-cats={cats.join(' ')} data-skills={skillsOf(p).join('|')}>
             <span class="num mono" data-num>
               {String(i + 1).padStart(2, '0')}
             </span>
@@ -90,18 +95,39 @@ const filters = [
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const items = document.querySelectorAll<HTMLElement>('[data-project-list] > li');
+  const chip = document.querySelector<HTMLButtonElement>('[data-skill-chip]')!;
+  const work = document.getElementById('work');
 
+  // filter: 'all' | a category id | 'skill:<Name>'
   function apply(filter: string) {
+    const skill = filter.startsWith('skill:') ? filter.slice(6) : null;
     let n = 0;
     items.forEach((item) => {
-      const show = filter === 'all' || (item.dataset.cats ?? '').split(' ').includes(filter);
+      const show = skill
+        ? (item.dataset.skills ?? '').split('|').includes(skill)
+        : filter === 'all' || (item.dataset.cats ?? '').split(' ').includes(filter);
       item.hidden = !show;
       if (show) item.querySelector('[data-num]')!.textContent = String(++n).padStart(2, '0');
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    chip.hidden = !skill;
+    if (skill) {
+      chip.querySelector('[data-skill-label]')!.textContent = `Using ${skill}`;
+      chip.querySelector('[data-skill-count]')!.textContent = String(n);
+    }
   }
 
   buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'all')));
+  chip.addEventListener('click', () => apply('all'));
+
+  // Skill buttons live in the Skills section.
+  document.querySelectorAll<HTMLButtonElement>('[data-skill]').forEach((b) =>
+    b.addEventListener('click', () => {
+      apply(`skill:${b.dataset.skill}`);
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      work?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    }),
+  );
 </script>
 
 <style>

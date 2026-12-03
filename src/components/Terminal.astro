@@ -15,7 +15,7 @@ const data = {
     cv: withBase(site.cv),
     about: site.about,
   },
-  skills,
+  skills: skills.map((g) => ({ group: g.group, items: g.items.map((i) => i.name) })),
   projects: projects.map((p) => ({
     slug: p.id,
     areas: categoriesOf(p).map((c) => categoryLabels[c as keyof typeof categoryLabels].toLowerCase()),
