@@ -1,0 +1,55 @@
+---
+import { skills } from '../data/site';
+---
+
+<section id="skills" class="container section">
+  <h2 class="section-title heading">Skills &amp; <span class="grad">tools</span></h2>
+  <div class="grid">
+    {
+      skills.map((g) => (
+        <div class="card">
+          <h3>{g.group}</h3>
+          <ul>
+            {g.items.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .heading {
+    margin-bottom: 40px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 17px;
+    line-height: 1.9;
+    font-weight: 500;
+  }
+</style>

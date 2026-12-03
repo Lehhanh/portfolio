@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpeg';
+import { site } from '../data/site';
+import { withBase } from '../utils/url';
+---
+
+<section id="about" class="container section about">
+  <div class="photo">
+    <div class="frame" aria-hidden="true"></div>
+    <Image src={portrait} alt={`Portrait of ${site.name}`} width={680} loading="lazy" />
+  </div>
+  <div class="text">
+    <h2 class="section-title">About <span class="grad">me</span></h2>
+    {site.about.map((p) => <p>{p}</p>)}
+    <div>
+      <a href={withBase(site.cv)} class="btn btn-primary" target="_blank" rel="noopener">View CV</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    align-items: center;
+  }
+  .photo {
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: 340px;
+    position: relative;
+  }
+  .frame {
+    position: absolute;
+    inset: 16px -16px -16px 16px;
+    border-radius: 24px;
+    border: 1px solid var(--accent);
+  }
+  .photo :global(img) {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 24px;
+  }
+  .text {
+    flex: 999 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .text p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.8;
+  }
+</style>
