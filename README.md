@@ -2,7 +2,7 @@
 
 Personal portfolio built with [Astro](https://astro.build). Dark and light themes, an interactive terminal in the hero, and project case studies written in MDX.
 
-Live: https://lehhnh.github.io/portfolio/
+Live: https://lehhanh.github.io/portfolio/
 
 ## Run it locally
 
