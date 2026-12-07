@@ -3,25 +3,54 @@ title: CortexSec
 summary: An internal document management system built on Zero Trust — every access request is evaluated in real time against contextual signals. No session is trusted by default.
 category: fullstack
 also: [security]
-tags: [Zero Trust, Access control]
+tags: [Zero Trust, Access control, Envelope encryption, Audit log]
 priority: 50
 repo: https://github.com/hhanhLeO/CortexSec
 cover: ../../assets/projects/cortexsec.webp
 coverAlt: CortexSec illustration
+stack: [JavaScript, React, Tailwind CSS, Express, PostgreSQL, Docker]
 ---
 
 ## The problem
 
-_TODO_
+Classic access control asks one question at login — "who are you?" — and trusts the session from then on. A stolen session, an unknown laptop or a midnight download from another country all look the same as normal work. CortexSec applies **Zero Trust** to internal documents: every view and download is re-evaluated against the context it happens in.
 
 ## Architecture
 
-_TODO: which contextual signals are checked (device, location, time, role…) and where the policy decision happens._
+```
+React 19 (Vite, Zustand, Tailwind)
+        │  REST
+Express 5 — per file request:
+  authenticate → checkPermission → evaluateContext → enforceRiskPolicy → handler
+        │
+PostgreSQL 16 · MinIO (encrypted files) · Redis 7 (rate limits) · Gotenberg (Office → PDF)
+```
 
-## How I tested it
+Everything runs locally with **Docker Compose**.
 
-_TODO_
+## How access is decided
+
+Each request gets a risk score from five signals:
+
+- outside office hours (before 08:00 / after 18:00, Mon–Fri) — **+20**
+- IP outside the corporate / VPN range — **+20**
+- device not on the user's trusted list — **+30**
+- document classified as Restricted — **+15**
+- more than 3 denied attempts in the past hour — **+15**
+
+The score decides what happens: **0–30** access granted, **31–60** step-up (re-enter a TOTP code), **61+** blocked and logged.
+
+On top of that, documents have three classification levels — *Internal* (everyone), *Confidential* (explicit grant) and *Restricted* (manager approval, with a time-limited grant).
+
+## Protecting the files and the trail
+
+- **Mandatory MFA** with TOTP, short-lived access tokens and rotating refresh tokens in HTTP-only cookies, plus device fingerprinting — a new device must be confirmed before it is trusted.
+- **Envelope encryption at rest** — every file has its own AES-256-GCM data key, and that key is itself encrypted under a master key and stored separately from the file metadata.
+- **Dynamic watermarks** — Confidential and Restricted documents are stamped with the viewer's name, email and time when opened; a document can also be set to view-only.
+- **Tamper-evident audit log** — every event (login, view, download, permission change, decision, block) is appended to a log where each record stores the SHA-256 hash of the previous one. Editing any past entry breaks the chain, and admins can verify the chain and export it to CSV.
 
 ## What I learned
 
-_TODO_
+- **Middleware chains keep security policy readable.** Splitting authentication, permission, context scoring and enforcement into separate steps made each rule easy to reason about and change on its own.
+- **Logging is a security feature.** A plain log table can be quietly edited; chaining hashes turned it into evidence.
+- **Risk scoring is a product decision too.** The weights and thresholds decide how often real employees get interrupted. With more time I would make them configurable per organisation and add automated tests for each tier of the policy.
