@@ -67,6 +67,7 @@ export const skills: SkillGroup[] = [
     group: 'Frontend',
     items: [
       { name: 'React', logo: 'react.svg' },
+      { name: 'Next.js', logo: 'nextjs.svg', invertOnDark: true },
       { name: 'Tailwind CSS', logo: 'tailwindcss.svg' },
     ],
   },
